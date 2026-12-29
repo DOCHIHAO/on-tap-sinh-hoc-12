@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Sinh học 12 – Học kì I</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light">
+  <div class="page-wrap">
+    <!-- ==================== CARD 1: HEADER & MODE TABS ==================== -->
+    <header class="card header-card">
+      <div class="header-top">
+        <div class="header-title-wrap">
+          <div class="title-row">
+            <h1>Ôn tập Sinh học 12 – Học kì I</h1>
+            <span class="badge tint-primary">Đề số 1 – 6</span>
+          </div>
+          <p class="subtitle">
+            108 câu Trắc nghiệm + 24 câu Đúng/Sai (96 ý) + 36 câu Trả lời ngắn bám sát cấu trúc chuẩn Bộ GD
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-util" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
+            <span id="themeToggleIcon">🌙</span>
+            <span id="themeToggleText">Tối</span>
+          </button>
+          <button type="button" class="btn-util tint-warning" id="openRefBtn" title="Tra cứu nhanh công thức Sinh học 12">
+            <span>🧬</span>
+            <span>Công thức Sinh 12</span>
+          </button>
+          <button type="button" class="btn-util" id="resetProgressBtn" title="Đặt lại toàn bộ tiến độ ôn luyện">
+            Đặt lại
+          </button>
+        </div>
+      </div>
+
+      <div class="header-bottom">
+        <nav class="mode-tabs" aria-label="Chế độ học">
+          <button type="button" class="pill pill-active" data-tab="practice">Ôn luyện từng câu</button>
+          <button type="button" class="pill pill-idle" data-tab="exam">Thi thử bấm giờ</button>
+          <button type="button" class="pill pill-idle" data-tab="stats">Thống kê theo đề</button>
+        </nav>
+
+        <div class="header-stats" id="headerStats">
+          <span>Đã làm: <strong id="statDoneText">0/168</strong></span>
+          <span>Đúng: <strong class="text-success" id="statCorrectText">0</strong> <span class="muted" id="statPctText">(0%)</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: ÔN LUYỆN TỪNG CÂU ==================== -->
+    <div id="view-practice" class="stack">
+      <section class="card filter-card">
+        <!-- Row 1: Type & Status Filter Pills -->
+        <div class="pill-row" id="typeFilterRow">
+          <button type="button" class="pill pill-active" data-type="all">Tất cả (<span id="cntAll">168</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="1">Trắc nghiệm (<span id="cntP1">108</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="2">Đúng/Sai (<span id="cntP2">24</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="3">Trả lời ngắn (<span id="cntP3">36</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="wrong">Sai (<span id="cntWrong">0</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="star">★ (<span id="cntStar">0</span>)</button>
+        </div>
+
+        <!-- Row 2: Exam Filter Pills (Đề 1 – 6) -->
+        <div class="pill-row scroll-row" id="examFilterRow"></div>
+
+        <!-- Row 3: Shuffle, Inline Palette Toggle & Search -->
+        <div class="controls-row">
+          <div class="controls-left">
+            <label class="check-label">
+              <input type="checkbox" id="shuffleQuestionsChk" />
+              <span>Trộn thứ tự câu</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="shuffleOptionsChk" />
+              <span>Trộn đáp án A/B/C/D</span>
+            </label>
+            <button type="button" class="btn-soft" id="togglePaletteBtn">
+              <span>Bảng câu hỏi (<span id="paletteCountText">168</span>)</span>
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Tìm từ khóa (vd: operon lac, hoán vị, Hardy...)"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <!-- Inline Expandable Question Palette -->
+        <div class="palette-panel hidden" id="practicePalettePanel">
+          <div class="palette-head">
+            <span class="palette-title">Chọn nhanh câu hỏi</span>
+            <div class="palette-legend">
+              <span><i class="swatch sw-ok"></i> Đúng</span>
+              <span><i class="swatch sw-partial"></i> Đúng 1 phần</span>
+              <span><i class="swatch sw-err"></i> Sai</span>
+              <span><i class="swatch sw-idle"></i> Chưa làm</span>
+              <span>★ Đánh dấu</span>
+            </div>
+          </div>
+          <div class="palette-grid" id="practicePaletteGrid"></div>
+        </div>
+      </section>
+
+      <!-- Active Practice Question Card -->
+      <article class="card question-card" id="practiceQuestionCard"></article>
+    </div>
+
+    <!-- ==================== TAB 2: THI THỬ BẤM GIỜ ==================== -->
+    <div id="view-exam" class="stack hidden">
+      <section class="card setup-card" id="examSetupCard">
+        <div class="setup-head">
+          <h2>Thi thử bấm giờ chuẩn Bộ GD (45 phút · 28 câu)</h2>
+          <p class="subtitle">Chọn trực tiếp 1 trong 6 đề gốc, hoặc trộn ngẫu nhiên từ toàn bộ 168 câu.</p>
+        </div>
+
+        <div class="preset-row" id="examPresetRow">
+          <button type="button" class="preset-chip active" data-preset="de1">Đề số 1 (28 câu)</button>
+          <button type="button" class="preset-chip" data-preset="de2">Đề số 2 (28 câu)</button>
+          <button type="button" class="preset-chip" data-preset="de3">Đề số 3 (28 câu)</button>
+          <button type="button" class="preset-chip" data-preset="de4">Đề số 4 (28 câu)</button>
+          <button type="button" class="preset-chip" data-preset="de5">Đề số 5 (28 câu)</button>
+          <button type="button" class="preset-chip" data-preset="de6">Đề số 6 (28 câu)</button>
+          <button type="button" class="preset-chip" data-preset="mix">🎲 Đề trộn ngẫu nhiên (28 câu)</button>
+        </div>
+
+        <div class="setup-grid">
+          <div class="field">
+            <label for="examSourceSelect">Phạm vi đề thi</label>
+            <select id="examSourceSelect" class="select-input">
+              <option value="all">Trộn từ tất cả 6 đề (168 câu)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="examTimeSelect">Thời gian làm bài</label>
+            <select id="examTimeSelect" class="select-input">
+              <option value="15">15 phút</option>
+              <option value="30">30 phút</option>
+              <option value="40">40 phút</option>
+              <option value="45" selected>45 phút (chuẩn Bộ GD)</option>
+              <option value="60">60 phút</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="examP1Count">Phần I – Trắc nghiệm (<span id="maxP1Hint">18</span> có sẵn)</label>
+            <input type="number" id="examP1Count" class="text-input" min="0" max="108" value="18" />
+          </div>
+
+          <div class="field">
+            <label for="examP2Count">Phần II – Đúng / Sai (<span id="maxP2Hint">4</span> có sẵn)</label>
+            <input type="number" id="examP2Count" class="text-input" min="0" max="24" value="4" />
+          </div>
+
+          <div class="field">
+            <label for="examP3Count">Phần III – Trả lời ngắn (<span id="maxP3Hint">6</span> có sẵn)</label>
+            <input type="number" id="examP3Count" class="text-input" min="0" max="36" value="6" />
+          </div>
+
+          <div class="field field-checks">
+            <label class="check-label">
+              <input type="checkbox" id="examShuffleOptChk" />
+              <span>Trộn thứ tự câu và đáp án A/B/C/D</span>
+            </label>
+            <span class="field-hint">Thang điểm chuẩn Bộ GD: P.I (4,5đ) + P.II (4,0đ) + P.III (1,5đ) = 10,0 điểm.</span>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <div class="setup-summary" id="examSetupSummary">Tổng cộng: <strong>28 câu</strong> · 45 phút</div>
+          <button type="button" class="btn-primary" id="startExamBtn">Bắt đầu làm bài →</button>
+        </div>
+
+        <div class="recent-history hidden" id="recentExamHistory"></div>
+      </section>
+
+      <!-- Active Exam Control Card + Always-Visible Palette -->
+      <section class="card exam-control-card hidden" id="examControlCard">
+        <div class="exam-bar-top">
+          <div class="exam-bar-info">
+            <span class="timer-badge tint-primary" id="examTimerBadge">⏱ 45:00</span>
+            <span class="exam-progress-label" id="examAnsweredLabel">Đã chọn: <strong>0/28</strong> câu</span>
+          </div>
+          <div class="exam-bar-btns" id="examActionBtns">
+            <button type="button" class="btn-primary btn-sm" id="examSubmitBtn">Nộp bài</button>
+            <button type="button" class="btn-soft btn-sm" id="examExitBtn">Thoát</button>
+          </div>
+        </div>
+
+        <div class="exam-result-box tint-primary hidden" id="examResultBox"></div>
+
+        <div class="palette-panel palette-inline">
+          <div class="palette-head">
+            <span class="palette-title" id="examPaletteTitle">Danh sách câu hỏi trong đề</span>
+            <div class="palette-legend" id="examPaletteLegend">
+              <span><i class="swatch sw-primary"></i> Đã chọn</span>
+              <span><i class="swatch sw-idle"></i> Chưa chọn</span>
+            </div>
+          </div>
+          <div class="palette-grid" id="examPaletteGrid"></div>
+        </div>
+      </section>
+
+      <!-- Active Exam Single Question Card -->
+      <article class="card question-card hidden" id="examQuestionCard"></article>
+    </div>
+
+    <!-- ==================== TAB 3: THỐNG KÊ THEO ĐỀ ==================== -->
+    <div id="view-stats" class="stack hidden">
+      <div class="kpi-grid" id="statsKpiGrid"></div>
+      <div class="topic-stats-grid" id="examStatsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Mobile Bottom Navigation Bar -->
+  <div class="mobile-bottom-bar hidden" id="mobileBottomBar">
+    <button type="button" class="btn-soft" id="mobilePrevBtn">← Trước</button>
+    <span class="mobile-pos-text" id="mobilePosText">1 / 168</span>
+    <button type="button" class="btn-primary" id="mobileNextBtn">Tiếp →</button>
+  </div>
+
+  <!-- ==================== MODAL: CÔNG THỨC SINH HỌC 12 ==================== -->
+  <div class="modal-backdrop hidden" id="refModal" role="dialog" aria-modal="true" aria-labelledby="refModalTitle">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3 id="refModalTitle">Bảng công thức tra cứu nhanh — Sinh học 12</h3>
+          <p class="subtitle">Cơ chế phân tử, NST, Quy luật di truyền, Hoán vị gene &amp; Di truyền quần thể</p>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="refModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="refModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: XÁC NHẬN ==================== -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h3 id="confirmTitle">Xác nhận</h3>
+        <button type="button" class="btn-icon" data-close-modal="confirmModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-soft" data-close-modal="confirmModal">Hủy</button>
+          <button type="button" class="btn-primary" id="confirmOkBtn">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Data & Application Scripts -->
+  <script src="data/meta.js"></script>
+  <script src="data/de-1-2.js"></script>
+  <script src="data/de-3-4.js"></script>
+  <script src="data/de-5-6.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
